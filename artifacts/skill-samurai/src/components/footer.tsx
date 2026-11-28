@@ -43,6 +43,77 @@ export default function Footer() {
       <div className="absolute -bottom-40 -right-32 w-96 h-96 bg-accent/20 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="container mx-auto px-4 relative z-10">
+        <section
+          aria-labelledby="sprk-footer-transition-title"
+          className="relative top-8 rounded-3xl border border-white/15 bg-[#252070] p-6 shadow-xl sm:p-8"
+        >
+          <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div className="max-w-3xl">
+              <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#F7BF18]">
+                Skill Samurai Winnipeg
+              </p>
+              <h2
+                id="sprk-footer-transition-title"
+                className="text-2xl font-black leading-tight text-white sm:text-3xl"
+              >
+                We&apos;re Growing Into Something New!
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/85 sm:text-base">
+                Skill Samurai Winnipeg is becoming SPRK Coding Academy, our
+                independent, locally owned coding academy. We&apos;re proud to
+                continue supporting Winnipeg families with the same local
+                owners, dedicated team and commitment to your child&apos;s
+                future.
+              </p>
+            </div>
+            <a
+              href="https://www.sprkcodingacademy.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-full bg-[#F7BF18] px-6 py-3 text-sm font-extrabold text-[#252070] transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#252070] lg:self-center"
+            >
+              Visit the New Website
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="mt-6 border-t border-white/20 pt-5">
+            <p className="mb-3 text-sm font-bold text-white">
+              Questions? We&apos;re here to help!
+            </p>
+            <div className="grid gap-3 text-sm text-white/90 sm:grid-cols-2 lg:grid-cols-3">
+              <a
+                href="https://www.sprkcodingacademy.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="break-words underline decoration-white/40 underline-offset-4 hover:text-[#F7BF18]"
+              >
+                sprkcodingacademy.com
+              </a>
+              <a
+                href="mailto:winnipeg@sprkcodingacademy.com"
+                className="break-words underline decoration-white/40 underline-offset-4 hover:text-[#F7BF18]"
+              >
+                winnipeg@sprkcodingacademy.com
+              </a>
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
+                <a
+                  href="tel:+14319982155"
+                  className="underline decoration-white/40 underline-offset-4 hover:text-[#F7BF18]"
+                >
+                  Office (Calls Only): 431-998-2155
+                </a>
+                <a
+                  href="tel:+14315002155"
+                  className="underline decoration-white/40 underline-offset-4 hover:text-[#F7BF18]"
+                >
+                  Call or Text: 431-500-2155
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <div className="border-b border-white/10 py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div>
             <h3 className="text-2xl md:text-3xl font-black font-heading leading-tight tracking-tight">

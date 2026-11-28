@@ -20,6 +20,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 import { Suspense } from "react";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
+import TransitionAnnouncement from "@/components/transition-announcement";
 import { ModalProvider } from "@/components/ui/modal-provider";
 import StickyMobileCta from "@/components/ui/sticky-mobile-cta";
 
@@ -173,6 +174,7 @@ export default function RootLayout({
       <body>
         <Providers>
           <div className="flex min-h-[100dvh] flex-col overflow-x-clip">
+            <TransitionAnnouncement />
             <Navbar />
             <main className="flex-1">{children}</main>
             <Suspense fallback={null}>
