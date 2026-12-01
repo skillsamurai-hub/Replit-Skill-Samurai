@@ -216,7 +216,7 @@ export default function BrandLogoReveal() {
   }, [finished, reducedMotion]);
 
   return (
-    <div className="relative mx-auto flex h-28 w-full items-center justify-center overflow-hidden rounded-2xl bg-[#252070] sm:h-32">
+    <div className="relative mx-auto flex h-28 w-full items-center justify-center overflow-hidden rounded-2xl bg-[#100E2B] sm:h-32">
       <svg
         viewBox="9 657 1971 507"
         role="img"
