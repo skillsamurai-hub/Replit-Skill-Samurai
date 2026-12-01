@@ -1,9 +1,8 @@
 "use client";
 
 import oldLogoUrl from "@assets/SkillSamurai_Logo_Full_(1)_(1)_(1)_1796140973844.png";
-import newLogoUrl from "@assets/SPRK_Coding_Academy_Logo_(12)_1796140924062.png";
-import { RotateCw } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import newLogoUrl from "@assets/SPRK_LOGO_(2)_1796143245949.png";
+import { useEffect, useRef, useState } from "react";
 
 const REVEAL_DURATION = 3500;
 const AUTO_PLAY_KEY = "sprk-transition-logo-animation-played";
@@ -13,18 +12,22 @@ const COLORS = {
 } as const;
 
 type Pixel = { x: number; y: number; color: [number, number, number, number] };
+type Bounds = { x: number; y: number; width: number; height: number };
+// Frame only the transparent padding; the official PNG pixels are unchanged.
+const NEW_LOGO_BOUNDS: Bounds = { x: 9, y: 657, width: 1971, height: 507 };
 
-function readPixels(image: HTMLImageElement, width: number, height: number): Pixel[] {
+function readPixels(image: HTMLImageElement, width: number, height: number, bounds?: Bounds): Pixel[] {
   const buffer = document.createElement("canvas");
   buffer.width = width;
   buffer.height = height;
   const context = buffer.getContext("2d", { willReadFrequently: true });
   if (!context) return [];
 
-  const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
-  const drawWidth = image.naturalWidth * scale;
-  const drawHeight = image.naturalHeight * scale;
-  context.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+  const source = bounds ?? { x: 0, y: 0, width: image.naturalWidth, height: image.naturalHeight };
+  const scale = Math.min(width / source.width, height / source.height);
+  const drawWidth = source.width * scale;
+  const drawHeight = source.height * scale;
+  context.drawImage(image, source.x, source.y, source.width, source.height, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
 
   const { data } = context.getImageData(0, 0, width, height);
   const pixels: Pixel[] = [];
@@ -60,29 +63,11 @@ export function preloadTransitionLogos() {
   });
 }
 
-export default function BrandLogoReveal({
-  onComplete,
-  onReplayStart,
-}: {
-  onComplete: () => void;
-  onReplayStart: () => void;
-}) {
+export default function BrandLogoReveal() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const completeRef = useRef(onComplete);
   const shouldAutoplay = useRef<boolean | null>(null);
-  const [runId, setRunId] = useState(0);
   const [finished, setFinished] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-
-  const replay = useCallback(() => {
-    onReplayStart();
-    setFinished(false);
-    setRunId((value) => value + 1);
-  }, [onReplayStart]);
-
-  useEffect(() => {
-    completeRef.current = onComplete;
-  }, [onComplete]);
 
   useEffect(() => {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -98,7 +83,6 @@ export default function BrandLogoReveal({
     if (finished) return;
     if (!canvas || !context) {
       setFinished(true);
-      completeRef.current();
       return;
     }
 
@@ -107,7 +91,6 @@ export default function BrandLogoReveal({
     const finish = () => {
       if (cancelled) return;
       setFinished(true);
-      completeRef.current();
     };
     if (shouldAutoplay.current === null) {
       try {
@@ -118,7 +101,7 @@ export default function BrandLogoReveal({
       }
     }
     if (reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      (runId === 0 && !shouldAutoplay.current)) {
+      !shouldAutoplay.current) {
       finish();
       return;
     }
@@ -131,9 +114,9 @@ export default function BrandLogoReveal({
         ]);
         if (cancelled) return;
         const width = 480;
-        const height = 190;
+        const height = 128;
         const sourcePixels = readPixels(oldImage, width, height);
-        const targetPixels = readPixels(newImage, width, height);
+        const targetPixels = readPixels(newImage, width, height, NEW_LOGO_BOUNDS);
         if (!sourcePixels.length || !targetPixels.length) {
           finish();
           return;
@@ -146,14 +129,15 @@ export default function BrandLogoReveal({
         const fit = Math.min(rect.width * 0.88 / width, rect.height / height);
         const left = (rect.width - width * fit) / 2;
         const top = (rect.height - height * fit) / 2;
-        let revealNotified = false;
         const start = performance.now();
         const drawImage = (image: HTMLImageElement, alpha = 1) => {
-          const scale = Math.min(rect.width * 0.88 / image.naturalWidth, rect.height / image.naturalHeight);
-          const imageWidth = image.naturalWidth * scale;
-          const imageHeight = image.naturalHeight * scale;
+          const source = image === newImage ? NEW_LOGO_BOUNDS :
+            { x: 0, y: 0, width: image.naturalWidth, height: image.naturalHeight };
+          const scale = Math.min(width / source.width, height / source.height) * fit;
+          const imageWidth = source.width * scale;
+          const imageHeight = source.height * scale;
           context.globalAlpha = alpha;
-          context.drawImage(image, (rect.width - imageWidth) / 2, (rect.height - imageHeight) / 2, imageWidth, imageHeight);
+          context.drawImage(image, source.x, source.y, source.width, source.height, (rect.width - imageWidth) / 2, (rect.height - imageHeight) / 2, imageWidth, imageHeight);
           context.globalAlpha = 1;
         };
 
@@ -214,12 +198,7 @@ export default function BrandLogoReveal({
 
           if (progress >= 1) {
             setFinished(true);
-            if (!revealNotified) completeRef.current();
             return;
-          }
-          if (elapsed >= 3200 && !revealNotified) {
-            revealNotified = true;
-            completeRef.current();
           }
           animationFrame = requestAnimationFrame(draw);
         };
@@ -234,30 +213,23 @@ export default function BrandLogoReveal({
       cancelled = true;
       cancelAnimationFrame(animationFrame);
     };
-  }, [finished, reducedMotion, runId]);
+  }, [finished, reducedMotion]);
 
   return (
-    <div className="relative mx-auto flex h-44 w-full max-w-[34rem] items-center justify-center sm:h-48">
-      <img
-        src={newLogoUrl.src}
-        alt="SPRK Coding Academy"
-        className={`absolute max-h-full w-[88%] object-contain ${finished ? "opacity-100" : "opacity-0"}`}
-        fetchPriority="high"
-      />
+    <div className="relative mx-auto flex h-28 w-full items-center justify-center overflow-hidden rounded-2xl bg-[#252070] sm:h-32">
+      <svg
+        viewBox="9 657 1971 507"
+        role="img"
+        aria-label="SPRK Coding Academy"
+        className={`absolute max-h-full w-[88%] ${finished ? "opacity-100" : "opacity-0"}`}
+      >
+        <image href={newLogoUrl.src} width={newLogoUrl.width} height={newLogoUrl.height} />
+      </svg>
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className={`absolute inset-0 h-full w-full ${finished ? "opacity-0" : "opacity-100"}`}
       />
-      <button
-        type="button"
-        onClick={replay}
-        aria-label="Replay logo transformation"
-        title="Replay animation"
-        className="absolute bottom-0 right-0 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#695DEF]/15 bg-white/80 text-[#252070] shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#695DEF]"
-      >
-        <RotateCw className="h-4 w-4" aria-hidden="true" />
-      </button>
     </div>
   );
 }
