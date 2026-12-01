@@ -105,16 +105,16 @@ export default function TransitionAnnouncement() {
             className="relative flex max-h-[min(92dvh,calc(100dvh_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom)_-_2rem))] w-full max-w-[600px] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-200"
           >
             <div className="min-h-0 overflow-y-auto overscroll-contain">
-            <div className="bg-gradient-to-br from-white via-[#FBFAFF] to-[#EEECFF] px-5 pb-4 pt-5 sm:px-7">
+            <div className="bg-gradient-to-br from-[#252070] via-[#252070] to-[#695DEF] px-5 pb-4 pt-5 sm:px-7">
               <BrandLogoReveal />
               <h2
                 id="sprk-transition-title"
-                className="mt-4 text-center text-[1.4rem] font-black leading-tight text-[#252070] sm:text-[1.75rem]"
+                className="mt-4 text-center text-[1.4rem] font-black leading-tight text-white sm:text-[1.75rem]"
               >
                 Skill Samurai Winnipeg is now SPRK Coding Academy!
               </h2>
               <p className="mt-3 flex justify-center text-center">
-                <span className="inline-flex rounded-2xl border border-[#695DEF]/15 bg-white/75 px-3 py-2 text-xs font-bold text-[#252070] sm:rounded-full sm:text-sm">
+                <span className="inline-flex rounded-2xl border border-[#25AFF4]/40 bg-white/10 px-3 py-2 text-xs font-bold text-white sm:rounded-full sm:text-sm">
                 Same Local Owners. Same Team. Same 3 Winnipeg Locations.
                 </span>
               </p>
