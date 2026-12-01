@@ -1,71 +1,54 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import BrandLogoReveal, { preloadTransitionLogos } from "@/components/brand-logo-reveal";
 
-const ANNOUNCEMENT_KEY = "sprk-transition-announcement-seen";
 const NEW_WEBSITE_URL = "https://www.sprkcodingacademy.com/";
 
-function hasSeenAnnouncement() {
-  try {
-    return window.sessionStorage.getItem(ANNOUNCEMENT_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
-
-function markAnnouncementSeen() {
-  try {
-    window.sessionStorage.setItem(ANNOUNCEMENT_KEY, "true");
-  } catch {
-    // The announcement remains usable when browser storage is unavailable.
-  }
-}
-
 export default function TransitionAnnouncement() {
-  const [isOpen, setIsOpen] = useState(false);
   const [headlineVisible, setHeadlineVisible] = useState(false);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     preloadTransitionLogos();
-    if (hasSeenAnnouncement()) return;
-
-    const timer = window.setTimeout(() => {
-      if (hasSeenAnnouncement()) return;
-      markAnnouncementSeen();
-      setIsOpen(true);
-    }, 900);
-
-    return () => window.clearTimeout(timer);
   }, []);
 
   const revealHeadline = useCallback(() => setHeadlineVisible(true), []);
   const replayAnimation = useCallback(() => setHeadlineVisible(false), []);
 
   useEffect(() => {
-    if (!isOpen) return;
-
     const previousOverflow = document.body.style.overflow;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      if (event.key !== "Tab") return;
+      const controls = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex="0"]',
+      );
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialogRef.current)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
     document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus();
+    dialogRef.current?.focus({ preventScroll: true });
     document.addEventListener("keydown", onKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen]);
-
-  const openAnnouncement = () => {
-    markAnnouncementSeen();
-    setIsOpen(true);
-  };
+  }, []);
 
   return (
     <>
@@ -74,40 +57,28 @@ export default function TransitionAnnouncement() {
           <p className="text-sm font-semibold leading-snug sm:text-base">
             Exciting news! Skill Samurai Winnipeg is becoming SPRK Coding Academy.
           </p>
-          <button
-            type="button"
-            onClick={openAnnouncement}
+          <a
+            href={NEW_WEBSITE_URL}
             className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F7BF18] px-4 py-1.5 text-sm font-bold text-[#252070] transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#252070]"
           >
-            Learn More <span aria-hidden="true">→</span>
-          </button>
+            Visit Our New Website <span aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
 
-      {isOpen && (
         <div
-          className="fixed inset-0 z-[100] flex items-end justify-center bg-[#15133d]/70 p-0 backdrop-blur-sm sm:items-center sm:p-5"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setIsOpen(false);
-          }}
+          className="fixed inset-0 z-[2147483647] flex items-end justify-center bg-[#15133d]/90 p-0 backdrop-blur-sm sm:items-center sm:p-5"
         >
           <section
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="sprk-transition-title"
             aria-describedby="sprk-transition-description"
-            className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+            className="relative flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl outline-none sm:rounded-3xl"
           >
-            <button
-              ref={closeButtonRef}
-              type="button"
-              onClick={() => setIsOpen(false)}
-              aria-label="Close transition announcement"
-              className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-[#252070]/10 bg-white/85 text-[#252070] shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#695DEF]"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
+            <div className="min-h-0 overflow-y-auto overscroll-contain">
             <div className="bg-gradient-to-br from-white via-[#FBFAFF] to-[#EEECFF] px-6 pb-6 pt-7 sm:px-9 sm:pb-7 sm:pt-8">
               <BrandLogoReveal onComplete={revealHeadline} onReplayStart={replayAnimation} />
               <h2
@@ -150,23 +121,22 @@ export default function TransitionAnnouncement() {
                   Regular classes resume the week of January 4, 2027.
                 </p>
               </div>
-
+            </div>
+            </div>
+            <div className="shrink-0 border-t border-[#695DEF]/10 bg-white px-6 py-4 sm:px-9 sm:py-5">
               <a
                 href={NEW_WEBSITE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#695DEF] px-6 py-3 text-base font-extrabold text-white shadow-lg shadow-[#695DEF]/20 transition-colors hover:bg-[#252070] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#252070] focus-visible:ring-offset-2"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#695DEF] px-6 py-3 text-base font-extrabold text-white shadow-lg shadow-[#695DEF]/20 transition-colors hover:bg-[#252070] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#252070] focus-visible:ring-offset-2"
               >
-                Get a Sneak Peek
-                <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+                Visit Our New Website
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </a>
               <p className="mt-3 text-center text-xs text-slate-500">
-                Opens the SPRK Coding Academy website in a new tab.
+                Continue to sprkcodingacademy.com.
               </p>
             </div>
           </section>
         </div>
-      )}
     </>
   );
 }

@@ -173,8 +173,9 @@ export default function RootLayout({
     <html lang="en" className={`${outfit.variable} ${plusJakartaSans.variable}`} suppressHydrationWarning>
       <body>
         <Providers>
+          <TransitionAnnouncement />
+          <div inert aria-hidden="true">
           <div className="flex min-h-[100dvh] flex-col overflow-x-clip">
-            <TransitionAnnouncement />
             <Navbar />
             <main className="flex-1">{children}</main>
             <Suspense fallback={null}>
@@ -183,6 +184,7 @@ export default function RootLayout({
           </div>
           <ModalProvider />
           <StickyMobileCta />
+          </div>
         </Providers>
         <script
           type="application/ld+json"
