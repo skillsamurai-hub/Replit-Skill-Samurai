@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
+import BrandLogoReveal, { preloadTransitionLogos } from "@/components/brand-logo-reveal";
 
 const ANNOUNCEMENT_KEY = "sprk-transition-announcement-seen";
 const NEW_WEBSITE_URL = "https://www.sprkcodingacademy.com/";
@@ -24,9 +25,11 @@ function markAnnouncementSeen() {
 
 export default function TransitionAnnouncement() {
   const [isOpen, setIsOpen] = useState(false);
+  const [headlineVisible, setHeadlineVisible] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    preloadTransitionLogos();
     if (hasSeenAnnouncement()) return;
 
     const timer = window.setTimeout(() => {
@@ -37,6 +40,9 @@ export default function TransitionAnnouncement() {
 
     return () => window.clearTimeout(timer);
   }, []);
+
+  const revealHeadline = useCallback(() => setHeadlineVisible(true), []);
+  const replayAnimation = useCallback(() => setHeadlineVisible(false), []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -92,29 +98,28 @@ export default function TransitionAnnouncement() {
             aria-describedby="sprk-transition-description"
             className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
           >
-            <div className="h-2 w-full bg-[#F7BF18]" />
             <button
               ref={closeButtonRef}
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Close transition announcement"
-              className="absolute right-4 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7BF18]"
+              className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-[#252070]/10 bg-white/85 text-[#252070] shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#695DEF]"
             >
               <X className="h-5 w-5" />
             </button>
 
-            <div className="bg-[#252070] px-6 pb-7 pt-8 text-white sm:px-9 sm:pb-8 sm:pt-10">
-              <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-[#F7BF18]">
-                An Exciting New Chapter
-              </p>
+            <div className="bg-gradient-to-br from-white via-[#FBFAFF] to-[#EEECFF] px-6 pb-6 pt-7 sm:px-9 sm:pb-7 sm:pt-8">
+              <BrandLogoReveal onComplete={revealHeadline} onReplayStart={replayAnimation} />
               <h2
                 id="sprk-transition-title"
-                className="max-w-md pr-8 text-3xl font-black leading-tight text-white sm:text-4xl"
+                className={`mt-2 max-w-lg text-center text-2xl font-black leading-tight text-[#252070] transition-[opacity,transform] duration-300 motion-reduce:transition-none sm:text-3xl ${headlineVisible ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}
               >
-                We&apos;re Becoming SPRK Coding Academy!
+                Skill Samurai Winnipeg is now SPRK Coding Academy!
               </h2>
-              <p className="mt-4 inline-flex rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-bold text-white">
+              <p className={`mt-3 flex justify-center text-center transition-opacity duration-300 motion-reduce:transition-none ${headlineVisible ? "opacity-100" : "opacity-0"}`}>
+                <span className="inline-flex rounded-full border border-[#695DEF]/15 bg-white/75 px-4 py-2 text-sm font-bold text-[#252070]">
                 Same Local Owners. Same Team. Same Locations.
+                </span>
               </p>
             </div>
 

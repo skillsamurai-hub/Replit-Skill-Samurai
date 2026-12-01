@@ -206,12 +206,6 @@ export default function RootLayout({
             })();
           `}
         </Script>
-        <Script
-          src="https://widgets.leadconnectorhq.com/loader.js"
-          data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"
-          data-widget-id="6a8f285ea5084a249b824641"
-          strategy="afterInteractive"
-        />
         <Script id="fb-pixel" strategy="afterInteractive">
           {`
             !function(f,b,e,v,n,t,s)
