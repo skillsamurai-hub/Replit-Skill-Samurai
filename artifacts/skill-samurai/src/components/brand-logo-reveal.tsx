@@ -10,7 +10,6 @@ const OLD_LOGO_FADE_IN = 200;
 const OLD_LOGO_HOLD_END = OLD_LOGO_FADE_IN + 3000;
 const SPRK_REVEAL_START = OLD_LOGO_HOLD_END + 800;
 const REVEAL_DURATION = SPRK_REVEAL_START + 1000;
-const AUTO_PLAY_KEY = "sprk-transition-logo-animation-played";
 const COLORS = {
   purple: [105, 93, 239],
   cyan: [37, 175, 244],
@@ -70,7 +69,6 @@ export function preloadTransitionLogos() {
 
 export default function BrandLogoReveal() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const shouldAutoplay = useRef<boolean | null>(null);
   const [finished, setFinished] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -97,16 +95,7 @@ export default function BrandLogoReveal() {
       if (cancelled) return;
       setFinished(true);
     };
-    if (shouldAutoplay.current === null) {
-      try {
-        shouldAutoplay.current = sessionStorage.getItem(AUTO_PLAY_KEY) !== "true";
-        sessionStorage.setItem(AUTO_PLAY_KEY, "true");
-      } catch {
-        shouldAutoplay.current = true;
-      }
-    }
-    if (reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      !shouldAutoplay.current) {
+    if (reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       finish();
       return;
     }
@@ -231,7 +220,6 @@ export default function BrandLogoReveal() {
         title={reducedMotion ? "Animation disabled by your reduced-motion preference" : "Replay logo transition"}
         disabled={!finished || reducedMotion}
         onClick={() => {
-          shouldAutoplay.current = true;
           const canvas = canvasRef.current;
           canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
           setFinished(false);
