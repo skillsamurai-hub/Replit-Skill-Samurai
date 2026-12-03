@@ -11,6 +11,10 @@ description: How Replit changes get to the live site at skillsamuraiwinnipeg.com
 
 ## Vercel API Deploy (no Git connection needed in Vercel dashboard)
 
+A direct GitHub push has subsequently been verified to start a Vercel build automatically. Check the build for that exact commit before calling the manual deployment API; do not create a duplicate release unnecessarily.
+
+**Why:** Pushing the committed logo fix alone started a production build that reached `READY` with the public domain aliases assigned.
+
 Uses `POST https://api.vercel.com/v13/deployments` with:
 - `teamId=team_baXFXlFK2Y9ThvOv2ZcMcgvZ`
 - `project=prj_awlTOmcLyHWuTGOVPRQTSOhW835q`
