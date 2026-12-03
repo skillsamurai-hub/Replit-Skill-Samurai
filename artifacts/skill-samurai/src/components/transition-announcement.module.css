@@ -1,0 +1,12 @@
+.gate {
+  overscroll-behavior: none;
+}
+
+/* Older site dialogs reset body.style.overflow even while closed. Tie the
+   required gate's lock to its presence, not to competing inline-style effects.
+   Removing the gate also removes these rules' match and restores page scroll. */
+:global(html):has(.gate),
+:global(body):has(.gate) {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}

@@ -4,7 +4,7 @@ import oldLogoUrl from "@assets/SkillSamurai_Logo_Full_(1)_(1)_(1)_1796140973844
 import newLogoUrl from "@assets/SPRK_LOGO_(2)_1796143245949.png";
 import { useEffect, useRef, useState } from "react";
 
-const REVEAL_DURATION = 3500;
+const REVEAL_DURATION = 2500;
 const AUTO_PLAY_KEY = "sprk-transition-logo-animation-played";
 const COLORS = {
   purple: [105, 93, 239],
@@ -113,27 +113,26 @@ export default function BrandLogoReveal() {
           imageFrom(newLogoUrl.src),
         ]);
         if (cancelled) return;
-        const width = 480;
-        const height = 128;
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.round(rect.width * 0.88);
+        const height = Math.round(rect.height);
         const sourcePixels = readPixels(oldImage, width, height);
-        const targetPixels = readPixels(newImage, width, height, NEW_LOGO_BOUNDS);
-        if (!sourcePixels.length || !targetPixels.length) {
+        if (!sourcePixels.length) {
           finish();
           return;
         }
-        const rect = canvas.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(rect.width * dpr);
         canvas.height = Math.round(rect.height * dpr);
         context.scale(dpr, dpr);
-        const fit = Math.min(rect.width * 0.88 / width, rect.height / height);
+        const fit = 1;
         const left = (rect.width - width * fit) / 2;
         const top = (rect.height - height * fit) / 2;
         const start = performance.now();
-        const drawImage = (image: HTMLImageElement, alpha = 1) => {
+        const drawImage = (image: HTMLImageElement, alpha = 1, revealScale = 1) => {
           const source = image === newImage ? NEW_LOGO_BOUNDS :
             { x: 0, y: 0, width: image.naturalWidth, height: image.naturalHeight };
-          const scale = Math.min(width / source.width, height / source.height) * fit;
+          const scale = Math.min(rect.width * 0.88 / source.width, rect.height / source.height) * revealScale;
           const imageWidth = source.width * scale;
           const imageHeight = source.height * scale;
           context.globalAlpha = alpha;
@@ -149,51 +148,42 @@ export default function BrandLogoReveal() {
           const h = rect.height;
           context.clearRect(0, 0, w, h);
 
-          if (elapsed < 800) {
-            drawImage(oldImage);
-          } else if (elapsed < 2800) {
-            const dissolve = Math.min(1, Math.max(0, (elapsed - 800) / 700));
-            if (dissolve < 1) drawImage(oldImage, 1 - dissolve);
-            const sampleCount = Math.min(sourcePixels.length, 6200);
+          if (elapsed < 700) {
+            drawImage(oldImage, Math.min(1, elapsed / 220));
+          } else if (elapsed < 1500) {
+            const dissolve = (elapsed - 700) / 800;
+            drawImage(oldImage, 1 - dissolve);
+            const sampleCount = Math.min(sourcePixels.length, 900);
             for (let index = 0; index < sampleCount; index += 1) {
               const source = sourcePixels[Math.floor((index / sampleCount) * sourcePixels.length)];
-              const target = targetPixels[Math.floor((index / sampleCount) * targetPixels.length)] ?? source;
               const seed = (index * 16807) % 2147483647;
               const angle = ((seed % 6283) / 1000);
-              const radius = 12 + ((seed * 13) % 100);
-              const burst = Math.min(1, dissolve * 1.4);
-              // Form the symbol first, then resolve the wordmark left to right.
-              const delay = target.x < 125 ? 0 : 130 + target.x * 0.35;
-              const travel = Math.min(1, Math.max(0, (elapsed - 2200 - delay) / (600 - delay)));
-              const easedTravel = travel * travel * (3 - 2 * travel);
-              const x0 = source.x + Math.cos(angle) * radius * burst;
-              const y0 = source.y + Math.sin(angle) * radius * burst;
-              const x = left + (x0 + (target.x - x0) * easedTravel) * fit;
-              const y = top + (source.y + Math.sin(angle) * radius * burst + (target.y - source.y - Math.sin(angle) * radius * burst) * easedTravel) * fit;
-              const blend = Math.min(1, Math.max(0, (elapsed - 1500) / 700));
+              const radius = 8 + ((seed * 13) % 30);
+              const x = left + (source.x + Math.cos(angle) * radius * dissolve) * fit;
+              const y = top + (source.y + Math.sin(angle) * radius * dissolve) * fit;
               const palette = index % 3 === 0 ? COLORS.cyan : COLORS.purple;
-              const r = (source.color[0] * (1 - blend) + palette[0] * blend) * (1 - easedTravel) + target.color[0] * easedTravel;
-              const g = (source.color[1] * (1 - blend) + palette[1] * blend) * (1 - easedTravel) + target.color[1] * easedTravel;
-              const b = (source.color[2] * (1 - blend) + palette[2] * blend) * (1 - easedTravel) + target.color[2] * easedTravel;
-              const alpha = source.color[3] / 255 * dissolve * 0.85;
-              context.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${alpha})`;
-              context.fillRect(x, y, 2.4 * fit, 2.4 * fit);
+              const alpha = source.color[3] / 255 * Math.sin(dissolve * Math.PI) * 0.45;
+              context.fillStyle = `rgba(${palette.join(",")},${alpha})`;
+              context.fillRect(x, y, 1.6 * fit, 1.6 * fit);
             }
-            // Resolve the sampled pixels into the unmodified official image.
-            if (elapsed > 2700) drawImage(newImage, (elapsed - 2700) / 100);
+            const sweep = dissolve * (w + 160) - 80;
+            const gradient = context.createLinearGradient(sweep - 80, 0, sweep + 80, 0);
+            gradient.addColorStop(0, "rgba(105,93,239,0)");
+            gradient.addColorStop(0.4, "rgba(105,93,239,0.12)");
+            gradient.addColorStop(0.6, "rgba(37,175,244,0.18)");
+            gradient.addColorStop(1, "rgba(37,175,244,0)");
+            context.fillStyle = gradient;
+            context.fillRect(0, 0, w, h);
           } else {
-            drawImage(newImage);
-            if (elapsed < 3200) {
-              const sweep = ((elapsed - 2800) / 400) * (w + 80) - 40;
-              const gradient = context.createLinearGradient(sweep - 24, 0, sweep + 24, 0);
-              gradient.addColorStop(0, "rgba(255,255,255,0)");
-              gradient.addColorStop(0.5, "rgba(255,255,255,0.55)");
-              gradient.addColorStop(1, "rgba(255,255,255,0)");
-              context.globalCompositeOperation = "source-atop";
-              context.fillStyle = gradient;
-              context.fillRect(0, 0, w, h);
-              context.globalCompositeOperation = "source-over";
-            }
+            const reveal = Math.min(1, (elapsed - 1500) / 1000);
+            const eased = 1 - Math.pow(1 - reveal, 3);
+            const glow = context.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.4);
+            glow.addColorStop(0, `rgba(105,93,239,${Math.sin(reveal * Math.PI) * 0.15})`);
+            glow.addColorStop(1, "rgba(37,175,244,0)");
+            context.fillStyle = glow;
+            context.fillRect(0, 0, w, h);
+            // Draw the official asset unchanged; only opacity and uniform scale animate.
+            drawImage(newImage, Math.min(1, reveal * 2.5), 0.95 + 0.05 * eased);
           }
 
           if (progress >= 1) {
