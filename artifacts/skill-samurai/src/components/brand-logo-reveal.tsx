@@ -3,6 +3,7 @@
 import oldLogoUrl from "@assets/SkillSamurai_Logo_Full_(1)_(1)_(1)_1796140973844.png";
 import newLogoUrl from "@assets/SPRK_LOGO_(2)_1796143245949.png";
 import { useEffect, useRef, useState } from "react";
+import { RotateCcw } from "lucide-react";
 
 const REVEAL_DURATION = 2500;
 const AUTO_PLAY_KEY = "sprk-transition-logo-animation-played";
@@ -220,6 +221,21 @@ export default function BrandLogoReveal() {
         aria-hidden="true"
         className={`absolute inset-0 h-full w-full ${finished ? "opacity-0" : "opacity-100"}`}
       />
+      <button
+        type="button"
+        aria-label="Replay logo transition"
+        title={reducedMotion ? "Animation disabled by your reduced-motion preference" : "Replay logo transition"}
+        disabled={!finished || reducedMotion}
+        onClick={() => {
+          shouldAutoplay.current = true;
+          const canvas = canvasRef.current;
+          canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+          setFinished(false);
+        }}
+        className="absolute right-0 top-0 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25AFF4] focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
+      >
+        <RotateCcw className="h-4 w-4" aria-hidden="true" />
+      </button>
     </div>
   );
 }
