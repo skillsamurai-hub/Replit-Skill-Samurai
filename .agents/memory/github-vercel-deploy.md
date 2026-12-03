@@ -38,3 +38,11 @@ The live-source repository and the separate `origin` repository require differen
 **Why:** The account permitted to update the Vercel source received a permission error when pushing the same commit to `origin`; the separately configured workspace credential worked for `origin`.
 
 **How to apply:** Check both remote heads after a requested push. Use the appropriate existing workspace authentication for each repository, without exposing credential values or force-pushing to work around a permission error.
+
+## Uploaded assets and GitHub builds
+
+The environment's global Git ignore excludes newly uploaded files in `attached_assets`, even when existing files there are tracked.
+
+**Why:** A Vercel release failed because the transition's two official logo PNGs existed in preview but were absent from the GitHub source.
+
+**How to apply:** Before releasing new imports from uploaded assets, verify each referenced file is tracked, not merely present locally. Explicitly include only the required, reasonably sized assets in Git; do not unignore or commit the entire uploads directory.
