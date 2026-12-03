@@ -5,7 +5,11 @@ import newLogoUrl from "@assets/SPRK_LOGO_(2)_1796143245949.png";
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 
-const REVEAL_DURATION = 2500;
+const OLD_LOGO_FADE_IN = 200;
+// Give visitors three full seconds to recognize Skill Samurai after the fade-in.
+const OLD_LOGO_HOLD_END = OLD_LOGO_FADE_IN + 3000;
+const SPRK_REVEAL_START = OLD_LOGO_HOLD_END + 800;
+const REVEAL_DURATION = SPRK_REVEAL_START + 1000;
 const AUTO_PLAY_KEY = "sprk-transition-logo-animation-played";
 const COLORS = {
   purple: [105, 93, 239],
@@ -149,10 +153,10 @@ export default function BrandLogoReveal() {
           const h = rect.height;
           context.clearRect(0, 0, w, h);
 
-          if (elapsed < 700) {
-            drawImage(oldImage, Math.min(1, elapsed / 220));
-          } else if (elapsed < 1500) {
-            const dissolve = (elapsed - 700) / 800;
+          if (elapsed < OLD_LOGO_HOLD_END) {
+            drawImage(oldImage, Math.min(1, elapsed / OLD_LOGO_FADE_IN));
+          } else if (elapsed < SPRK_REVEAL_START) {
+            const dissolve = (elapsed - OLD_LOGO_HOLD_END) / (SPRK_REVEAL_START - OLD_LOGO_HOLD_END);
             drawImage(oldImage, 1 - dissolve);
             const sampleCount = Math.min(sourcePixels.length, 900);
             for (let index = 0; index < sampleCount; index += 1) {
@@ -176,7 +180,7 @@ export default function BrandLogoReveal() {
             context.fillStyle = gradient;
             context.fillRect(0, 0, w, h);
           } else {
-            const reveal = Math.min(1, (elapsed - 1500) / 1000);
+            const reveal = Math.min(1, (elapsed - SPRK_REVEAL_START) / (REVEAL_DURATION - SPRK_REVEAL_START));
             const eased = 1 - Math.pow(1 - reveal, 3);
             const glow = context.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.4);
             glow.addColorStop(0, `rgba(105,93,239,${Math.sin(reveal * Math.PI) * 0.15})`);
